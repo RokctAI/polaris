@@ -86,8 +86,14 @@ Submitted. We text you the moment there is a decision.
 
 History lists every loan - pick one to see what was paid out and repaid.
 
-## 14. Your profile
+## 14. Your wallet
 
-![Your profile](screenshots/14-polaris_profile.png)
+![Your wallet](screenshots/14-polaris_wallet.png)
+
+Loan payouts land in your wallet - withdraw, top up and see every movement.
+
+## 15. Your profile
+
+![Your profile](screenshots/15-polaris_profile.png)
 
 Your profile and settings, one tap away in the same nav.

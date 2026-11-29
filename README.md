@@ -39,8 +39,8 @@ tour run, so new screens appear here automatically.
 | ![Affordability][s07] | ![Polaris Details][s08] | ![Polaris Documents][s09] |
 | **Polaris Agreement** | **Polaris Consent** | **Polaris Outcome** |
 | ![Agreement][s10] | ![Polaris Consent][s11] | ![Polaris Outcome][s12] |
-| **Polaris History** | **Polaris Profile** | |
-| ![Polaris History][s13] | ![Polaris Profile][s14] | |
+| **Polaris History** | **Polaris Wallet** | **Polaris Profile** |
+| ![Polaris History][s13] | ![Polaris Wallet][s14] | ![Polaris Profile][s15] |
 
 The full tour lives in the [feature guide](marketing/tour/feature-guide.md),
 with walkthrough videos alongside it in [`marketing/tour/`](marketing/tour).
@@ -58,7 +58,8 @@ with walkthrough videos alongside it in [`marketing/tour/`](marketing/tour).
 [s11]: marketing/tour/store/11-polaris_consent.png
 [s12]: marketing/tour/store/12-polaris_outcome.png
 [s13]: marketing/tour/store/13-polaris_history.png
-[s14]: marketing/tour/store/14-polaris_profile.png
+[s14]: marketing/tour/store/14-polaris_wallet.png
+[s15]: marketing/tour/store/15-polaris_profile.png
 <!-- @generated-tour-gallery-end -->
 
 <!-- @generated-render-strip-start -->
