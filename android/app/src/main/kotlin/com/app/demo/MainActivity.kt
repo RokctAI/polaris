@@ -14,6 +14,11 @@ class MainActivity: FlutterFragmentActivity() {
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         // Physical RAM lookup for base_sdk's MemoryPressureService.
         DeviceMemoryBridge.register(messenger, applicationContext)
+        // Installs a downloaded update APK (base_sdk NewVersionSheet).
+        ApkInstallBridge.register(messenger, this)
+        // Asks GitHub about twice a day and posts "<app> <version> is ready"
+        // while the app is closed (base_sdk NewVersionWatch, Ray 2026-12-20).
+        UpdateWatchBridge.register(messenger, this)
         // Restore Credentials (Zero-Tap Sign-In) plumbing. Needs an Activity,
         // not the application context: the credential provider shows system UI.
         RestoreCredentialBridge.register(messenger, this)
@@ -25,6 +30,36 @@ class MainActivity: FlutterFragmentActivity() {
         // base_sdk's template and must still compile in an app composed
         // without them.
         registerOptionalBridges(messenger)
+        registerOptionalEngineBridges(flutterEngine)
+    }
+
+    /**
+     * Same as [registerOptionalBridges], for bridges that need the engine
+     * itself (a platform view factory registers on the engine, not the
+     * messenger): each exposes `register(FlutterEngine, Activity)`.
+     */
+    private fun registerOptionalEngineBridges(engine: FlutterEngine) {
+        val packageName = javaClass.`package`?.name ?: return
+        for (bridgeName in OPTIONAL_ENGINE_BRIDGES) {
+            try {
+                val bridge = Class.forName("$packageName.$bridgeName")
+                val register = bridge.getMethod(
+                    "register",
+                    FlutterEngine::class.java,
+                    Activity::class.java,
+                )
+                val receiver = if (Modifier.isStatic(register.modifiers)) {
+                    null
+                } else {
+                    bridge.getField("INSTANCE").get(null)
+                }
+                register.invoke(receiver, engine, this)
+            } catch (e: ClassNotFoundException) {
+                // App composed without the SDK that ships this bridge.
+            } catch (e: ReflectiveOperationException) {
+                Log.e(TAG, "Optional bridge $bridgeName could not be registered", e)
+            }
+        }
     }
 
     /**
@@ -86,7 +121,29 @@ class MainActivity: FlutterFragmentActivity() {
          * - AppChangesBridge (launch_sdk): install and uninstall events
          *   behind the `rokct.launch_sdk/app_changes` channel, so the
          *   launcher is told when its app list changes instead of asking.
+         * - LauncherPhoneBridge (launch_sdk): the launcher's own phone
+         *   (dialer role, calls, call log, contacts) behind the
+         *   `rokct.launch_sdk/phone` channels.
+         * - SticksLauncherBridge (agent_sdk) and LauncherStickBridge
+         *   (launch_sdk): a Stick's ask shown on the launcher's Bible card
+         *   and the owner's answer handed back to Sticks (same-key apps).
+         * - NotifyLook (comms_sdk): the conversation shortcut behind every
+         *   notice, so each app's notifications show its own logo large with
+         *   the small icon at its corner (Ray 2026-12-20).
+         * - OnePressBridge (comms_sdk): the app as the phone's assistant app
+         *   (the `rokct.comms_sdk/one_press` channel). Only an app that
+         *   switches one press on asks it anything (Ray 2026-12-22).
          */
-        private val OPTIONAL_BRIDGES = listOf("DefaultHomeBridge", "AppChangesBridge")
+        private val OPTIONAL_BRIDGES = listOf("DefaultHomeBridge", "AppChangesBridge", "SticksCallBridge", "SticksNotifyBridge", "LauncherPhoneBridge", "SticksLauncherBridge", "LauncherStickBridge", "NotifyLook", "OnePressBridge")
+
+        /**
+         * Bridges registered with `register(FlutterEngine, Activity)`.
+         *
+         * - LauncherVerseWidgetBridge (launch_sdk): hosts the Bible app's
+         *   verse widget on the launcher home. Missing from this list, it was
+         *   never registered and R8 removed it, so the launcher home never
+         *   showed the widget or its prompt (Ray, 2026-11-15).
+         */
+        private val OPTIONAL_ENGINE_BRIDGES = listOf("LauncherVerseWidgetBridge")
     }
 }
