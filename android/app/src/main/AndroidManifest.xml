@@ -21,6 +21,8 @@
         android:name="rokct.permission.SESSION_HANDOFF"/>
     <!-- @sdk-android-permissions-start -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <!-- @sdk-android-permissions-end -->
     <!-- In-app update of GitHub APK installs (ApkInstallBridge). One line on purpose: the release lane deletes it from the Play AppBundle. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
@@ -182,5 +184,9 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/apk_paths"/>
         </provider>
+        <!-- @sdk-android-application-start -->
+        <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /><action android:name="android.intent.action.QUICKBOOT_POWERON" /><action android:name="com.htc.intent.action.QUICKBOOT_POWERON" /></intent-filter></receiver>
+        <receiver android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" android:exported="false" />
+        <!-- @sdk-android-application-end -->
     </application>
 </manifest>
